@@ -3,18 +3,17 @@ package com.example.lab_week_13
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.RecyclerView
-import com.example.lab_week_13.model.Movie
-import androidx.lifecycle.ViewModelProvider
+import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModel
-import java.util.Calendar
-import com.google.android.material.snackbar.Snackbar
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.ViewModelProvider
+import com.example.lab_week_13.databinding.ActivityMainBinding
+import com.example.lab_week_13.model.Movie
 
 class MainActivity : AppCompatActivity() {
+
+    // 1. Deklarasikan variabel binding
+    private lateinit var binding: ActivityMainBinding
+
     private val movieAdapter by lazy {
         MovieAdapter(object : MovieAdapter.MovieClickListener {
             override fun onMovieClick(movie: Movie) {
@@ -25,31 +24,37 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
-        val recyclerView: RecyclerView = findViewById(R.id.movie_list)
-        recyclerView.adapter = movieAdapter
+        // 2. Inisialisasi binding menggunakan DataBindingUtil
+        // Ini menggantikan setContentView(R.layout.aactivity_main) yang lama
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
+
+        // Sekarang kamu bisa akses RecyclerView langsung dari binding
+        // (ID 'movie_list' di XML menjadi 'movieList' di sini)
+        binding.movieList.adapter = movieAdapter
 
         val movieRepository = (application as MovieApplication).movieRepository
 
         val movieViewModel = ViewModelProvider(
             this, object : ViewModelProvider.Factory {
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    @Suppress("UNCHECKED_CAST")
                     return MovieViewModel(movieRepository) as T
                 }
             })[MovieViewModel::class.java]
+
+        // 3. Set variabel viewModel ke dalam binding agar XML bisa membacanya
         binding.viewModel = movieViewModel
         binding.lifecycleOwner = this
     }
 
-
-        private fun openMovieDetails(movie: Movie) {
-            val intent = Intent(this, DetailsActivity::class.java).apply {
-                putExtra(DetailsActivity.EXTRA_TITLE, movie.title)
-                putExtra(DetailsActivity.EXTRA_RELEASE, movie.releaseDate)
-                putExtra(DetailsActivity.EXTRA_OVERVIEW, movie.overview)
-                putExtra(DetailsActivity.EXTRA_POSTER, movie.posterPath)
-            }
-            startActivity(intent)
+    private fun openMovieDetails(movie: Movie) {
+        val intent = Intent(this, DetailsActivity::class.java).apply {
+            putExtra(DetailsActivity.EXTRA_TITLE, movie.title)
+            putExtra(DetailsActivity.EXTRA_RELEASE, movie.releaseDate)
+            putExtra(DetailsActivity.EXTRA_OVERVIEW, movie.overview)
+            putExtra(DetailsActivity.EXTRA_POSTER, movie.posterPath)
         }
+        startActivity(intent)
     }
+}
