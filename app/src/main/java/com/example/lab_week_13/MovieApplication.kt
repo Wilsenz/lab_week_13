@@ -4,7 +4,7 @@ import android.app.Application
 import com.example.lab_week_13.api.MovieService
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
-
+import com.example.lab_week_13.database.MovieDatabase
 class MovieApplication : Application() {
     lateinit var movieRepository: MovieRepository
 
@@ -22,8 +22,9 @@ class MovieApplication : Application() {
         val movieService = retrofit.create(
             MovieService::class.java
         )
-
+        val movieDatabase = MovieDatabase.getInstance(applicationContext)
         // create a MovieRepository instance
-        movieRepository = MovieRepository(movieService)
+        movieRepository = MovieRepository(movieService, movieDatabase)
+
     }
 }

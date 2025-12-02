@@ -40,6 +40,12 @@ android {
 }
 
 dependencies {
+    // KITA DEFINISIKAN VERSI MANUAL AGAR TIDAK ERROR "Unresolved reference: room"
+    val roomVersion = "2.6.1"
+
+    implementation("androidx.room:room-runtime:$roomVersion")
+    implementation("androidx.room:room-ktx:$roomVersion")
+    kapt("androidx.room:room-compiler:$roomVersion")
 
     implementation(libs.androidx.recyclerview)
     implementation(libs.glide)
