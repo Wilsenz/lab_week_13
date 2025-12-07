@@ -40,13 +40,19 @@ android {
 }
 
 dependencies {
-    // KITA DEFINISIKAN VERSI MANUAL AGAR TIDAK ERROR "Unresolved reference: room"
+    // --- DEFINISI MANUAL VERSI (Supaya tidak error Unresolved Reference) ---
     val roomVersion = "2.6.1"
+    val workVersion = "2.9.0"
 
+    // Room Dependencies (Pakai variabel roomVersion di atas)
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     kapt("androidx.room:room-compiler:$roomVersion")
 
+    // WorkManager Dependency (Pakai variabel workVersion di atas)
+    implementation("androidx.work:work-runtime-ktx:$workVersion")
+
+    // Library lain (tetap pakai libs dari catalog)
     implementation(libs.androidx.recyclerview)
     implementation(libs.glide)
     implementation(libs.retrofit)

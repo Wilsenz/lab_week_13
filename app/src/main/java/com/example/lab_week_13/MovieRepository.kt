@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Dispatchers
 import com.example.lab_week_13.database.MovieDatabase
 import com.example.lab_week_13.database.MovieDao
+import android.util.Log
 
 // Perbaikan: Tambahkan movieDatabase sebagai parameter kedua di dalam kurung konstruktor
 class MovieRepository(
@@ -39,7 +40,6 @@ class MovieRepository(
         }.flowOn(Dispatchers.IO)
     }
 
-    // Part 3: Fungsi untuk WorkManager (akan digunakan nanti sesuai modul)
     suspend fun fetchMoviesFromNetwork() {
         val movieDao: MovieDao = movieDatabase.movieDao()
         try {
@@ -47,7 +47,10 @@ class MovieRepository(
             val moviesFetched = popularMovies.results
             movieDao.addMovies(moviesFetched)
         } catch (exception: Exception) {
-            // Handle error, e.g., log it
+            Log.d(
+                "MovieRepository",
+                "An error occurred: ${exception.message}"
+            )
         }
     }
 }

@@ -1,0 +1,43 @@
+1. Why is MVVM important? Which files represent Model, which files represent View, and which files represent ViewModel?
+
+Jawab:
+MVVM (Model-View-ViewModel) penting karena memisahkan logika bisnis aplikasi dari antarmuka pengguna (UI). Hal ini membuat kode menjadi lebih modular, lebih mudah dibaca, lebih mudah diuji (testing), dan lebih mudah dirawat (maintainable). Jika ada perubahan pada desain UI, logika bisnis tidak perlu diubah, dan sebaliknya.
+
+Berdasarkan proyek ini:
+
+Model (Data Layer): File yang merepresentasikan data dan pengelolaan database.
+Contoh: Movie.kt, MovieDao.kt, MovieDatabase.kt, MovieRepository.kt (serta MovieService.kt untuk API).
+
+View (UI Layer): File yang bertanggung jawab menampilkan data ke layar.
+Contoh: MainActivity.kt, activity_main.xml, view_movie_item.xml, DetailsActivity.kt.
+
+ViewModel: Penghubung antara View dan Model yang menyiapkan data untuk UI.
+Contoh: MovieViewModel.kt.
+
+2. In Part 1, you implemented Data Binding, why is this more efficient than using the normal method?
+
+Jawab:
+Data Binding lebih efisien karena menghilangkan kebutuhan untuk menggunakan kode boilerplate berulang seperti findViewById. Dengan Data Binding, kita bisa menghubungkan sumber data (seperti variabel di ViewModel) langsung ke elemen UI di file XML secara deklaratif. Ini mengurangi risiko NullPointerException, meningkatkan performa render UI, dan membuat kode Kotlin jauh lebih bersih dan ringkas karena UI akan otomatis terupdate saat data berubah (jika menggunakan LiveData/StateFlow).
+
+3. In Part 2, you implemented the Singleton Pattern, why is this important?
+
+Jawab:
+Singleton Pattern pada Database (Room) sangat penting karena pembuatan instance database adalah operasi yang "mahal" (memakan banyak resource memori dan waktu). Dengan Singleton, kita memastikan bahwa hanya ada satu instance database yang dibuat dan digunakan selama aplikasi berjalan. Hal ini mencegah kebocoran memori (memory leaks) dan mencegah kondisi balapan (Race Conditions) di mana beberapa thread mencoba mengakses atau memodifikasi database secara bersamaan dengan cara yang tidak aman.
+
+4. In Part 2 & 3, you implemented the Repository Pattern, why is this important?
+
+Jawab:
+Repository Pattern penting karena bertindak sebagai "Single Source of Truth" (Satu sumber kebenaran) bagi data aplikasi. Repository mengabstraksi logika pemilihan sumber data, memutuskan apakah data harus diambil dari jaringan (API) atau dari penyimpanan lokal (Database Room). ViewModel tidak perlu tahu dari mana data berasal, ia hanya meminta data ke Repository. Pola ini juga memungkinkan aplikasi tetap berfungsi saat offline dengan menampilkan data yang sudah di-cache di database lokal.
+
+5. In part 3, you implemented the Worker Manager, is there another way to refresh your database with the latest data other than using Worker?
+
+Jawab:
+Ya, ada cara lain, meskipun WorkManager adalah cara yang paling direkomendasikan untuk tugas latar belakang yang persisten. Alternatif lain meliputi:
+
+Refresh saat Lifecycle Event: Memanggil fungsi fetch data di onStart() atau onResume() setiap kali pengguna membuka aplikasi.
+
+SwipeRefreshLayout: Memberikan fitur manual kepada pengguna untuk menarik layar ke bawah demi memperbarui data.
+
+AlarmManager: Cara lama (legacy) untuk menjadwalkan tugas di waktu tertentu, namun kurang efisien baterai dibandingkan WorkManager.
+
+Foreground Service: Untuk tugas yang harus segera dieksekusi dan diketahui pengguna, namun ini terlalu berlebihan hanya untuk sinkronisasi data periodik.
